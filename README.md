@@ -8,6 +8,7 @@ ShikshaSetu AI is an autonomous, multi-agent AI learning assistant built for **A
 
 ## Live Deployment
 
+- **Frontend (Vercel):** https://sikhshasetufrontend-ibrn-95qrgncvc-sahilsekhar11-cpu.vercel.app
 - **Backend API (Render):** https://sikshasetubackend.onrender.com
 - **Health Check:** https://sikshasetubackend.onrender.com/api/health
 

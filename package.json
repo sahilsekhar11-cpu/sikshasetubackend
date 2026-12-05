@@ -1,0 +1,13 @@
+{
+  "name": "shikshasetu-ai",
+  "version": "1.0.0",
+  "description": "ShikshaSetu AI - Autonomous AI Learning Assistant for Students",
+  "private": true,
+  "scripts": {
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build:client": "npm --prefix client run build",
+    "test:server": "npm --prefix server test",
+    "install:all": "npm --prefix server install && npm --prefix client install"
+  }
+}

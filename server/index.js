@@ -20,12 +20,11 @@ import { logger } from './utils/logger.js';
 
 export function createApp() {
   const app = express();
-  const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
 
   app.use(helmet());
   app.use(
     cors({
-      origin: CLIENT_URL.split(',').map((u) => u.trim()),
+      origin: true,
       credentials: true,
     })
   );

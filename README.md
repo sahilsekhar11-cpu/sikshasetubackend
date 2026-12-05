@@ -6,6 +6,13 @@ ShikshaSetu AI is an autonomous, multi-agent AI learning assistant built for **A
 
 ---
 
+## Live Deployment
+
+- **Backend API (Render):** https://sikshasetubackend.onrender.com
+- **Health Check:** https://sikshasetubackend.onrender.com/api/health
+
+---
+
 ## 1. Problem Statement & Solution
 
 - **Problem:** Students in rural and underserved communities often lack access to personalized learning guidance, structured study plans, and reliable curation of free educational resources.
@@ -109,7 +116,7 @@ npm run build:client
 
 - **Database (Supabase):** Run migrations `001`, `002` (optional), and `003` in Supabase SQL Editor. Enable Email Auth and verify RLS.
 - **Backend (Render):** Deploy `server/` as a Node.js Web Service (`npm install && npx playwright install chromium`, start command `npm start`). Set `CLIENT_URL` to your Vercel frontend URL for CORS. Verify `/api/health`.
-- **Frontend (Vercel):** Deploy `client/` (Vite framework preset, `client/vercel.json` handles SPA routing). Set `VITE_API_BASE_URL` to your Render backend URL and `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`.
+- **Frontend (Vercel):** Deploy `client/` (Vite framework preset, `client/vercel.json` handles SPA routing). Set `VITE_API_BASE_URL=https://sikshasetubackend.onrender.com` and `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`.
 
 ---
 

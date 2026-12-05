@@ -9,6 +9,7 @@ import learningRoutes from './routes/learningRoutes.js';
 import assessmentRoutes from './routes/assessmentRoutes.js';
 import progressRoutes from './routes/progressRoutes.js';
 import automationRoutes from './routes/automationRoutes.js';
+import authRoutes from './routes/authRoutes.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { isSupabaseConfigured } from './services/supabaseService.js';
 import { getConfiguredModel, isGeminiConfigured, verifyConfiguredModel } from './services/geminiService.js';
@@ -60,6 +61,7 @@ export function createApp() {
     });
   });
 
+  app.use('/api/auth', authRoutes);
   app.use('/api/students', studentRoutes);
   app.use('/api/learning', learningRoutes);
   app.use('/api/assessment', assessmentRoutes);

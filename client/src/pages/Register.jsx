@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, Loader2, UserPlus } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { apiService } from '../services/api';
 import { useApp } from '../context/AppContext';
 
 export default function Register() {
@@ -34,27 +35,30 @@ export default function Register() {
 
     setLoading(true);
     try {
-      const { data, error: signUpErr } = await supabase.auth.signUp({
+      // Register via backend Admin Auth so Supabase's free-tier confirmation email rate limit is never hit
+      await apiService.registerStudent({
         email,
         password,
-        options: {
-          data: {
-            full_name: fullName,
-            education_level: educationLevel,
-            preferred_language: preferredLanguage,
-          },
-        },
+        full_name: fullName,
+        education_level: educationLevel,
+        preferred_language: preferredLanguage,
       });
 
-      if (signUpErr) throw signUpErr;
+      const { data: signInData, error: signInErr } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
 
-      if (data?.session) {
+      if (signInErr) throw signInErr;
+
+      if (signInData?.session) {
         navigate('/dashboard');
       } else {
-        setMessage('Account created! Please check your email to confirm, then log in.');
+        setMessage('Account created! Please log in.');
       }
     } catch (err) {
-      setError(err.message || 'Registration failed.');
+      const apiMsg = err.response?.data?.error;
+      setError(apiMsg || err.message || 'Registration failed.');
     } finally {
       setLoading(false);
     }

@@ -2,6 +2,14 @@ import { z } from 'zod';
 
 export const ALLOWED_LANGUAGES = ['English', 'Hindi', 'Odia'];
 
+export const registerSchema = z.object({
+  email: z.string().trim().email('Please enter a valid email address'),
+  password: z.string().min(6, 'Password must be at least 6 characters').max(128),
+  full_name: z.string().trim().min(1, 'Full name is required').max(120),
+  education_level: z.string().trim().min(1).max(120).default('High School'),
+  preferred_language: z.enum(['English', 'Hindi', 'Odia']).default('English'),
+});
+
 export const studentProfileUpdateSchema = z.object({
   full_name: z.string().trim().min(1, 'Name is required').max(120),
   education_level: z.string().trim().min(1, 'Education level is required').max(120),

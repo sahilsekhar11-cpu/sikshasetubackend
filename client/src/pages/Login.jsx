@@ -28,7 +28,18 @@ export default function Login() {
       if (authErr) throw authErr;
       navigate('/dashboard');
     } catch (err) {
-      setError(err.message || 'Failed to log in.');
+      const msg = err.message || 'Failed to log in.';
+      if (msg.toLowerCase().includes('email not confirmed')) {
+        setError(
+          'Your earlier account is awaiting email confirmation. Please confirm your email in Supabase or register with a new account.'
+        );
+      } else if (msg.toLowerCase().includes('rate limit')) {
+        setError(
+          'Supabase auth email rate limit reached. Sign in with password directly or configure custom SMTP in Supabase.'
+        );
+      } else {
+        setError(msg);
+      }
     } finally {
       setLoading(false);
     }

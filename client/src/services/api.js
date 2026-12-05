@@ -21,6 +21,7 @@ api.interceptors.request.use(async (config) => {
 
 export const apiService = {
   getHealth: () => api.get('/health').then((r) => r.data),
+  registerStudent: (payload) => api.post('/auth/register', payload).then((r) => r.data),
   getMe: () => api.get('/students/me').then((r) => r.data),
   updateMe: (payload) => api.put('/students/me', payload).then((r) => r.data),
 

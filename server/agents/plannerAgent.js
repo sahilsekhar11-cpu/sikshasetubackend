@@ -1,5 +1,6 @@
 import { generateStructuredJson, getConfiguredModel, isGeminiConfigured } from '../services/geminiService.js';
 import { learningPlanResponseSchema } from '../utils/validation.js';
+import { logger } from '../utils/logger.js';
 
 const PLAN_JSON_SCHEMA = {
   type: 'object',
@@ -203,16 +204,30 @@ export async function createLearningRoadmap({
     'Generate a 3-day roadmap (day 1, 2, 3), each with 2-3 concrete tasks (completed: false), durationMinutes summing roughly to dailyStudyMinutes, why each task is recommended, a practiceExercise, and a revisionActivity.',
   ].join('\n\n');
 
-  const plan = await generateStructuredJson({
-    systemInstruction,
-    prompt,
-    jsonSchema: PLAN_JSON_SCHEMA,
-    zodSchema: learningPlanResponseSchema,
-  });
+  try {
+    const plan = await generateStructuredJson({
+      systemInstruction,
+      prompt,
+      jsonSchema: PLAN_JSON_SCHEMA,
+      zodSchema: learningPlanResponseSchema,
+    });
 
-  return {
-    isFallback: false,
-    modelUsed: getConfiguredModel(),
-    ...plan,
-  };
+    return {
+      isFallback: false,
+      modelUsed: getConfiguredModel(),
+      ...plan,
+    };
+  } catch (err) {
+    logger.warn('Planner Agent falling back after Gemini error', { error: err.message });
+    const fallback = buildFallbackPlan({
+      topic,
+      dailyStudyMinutes,
+      assessmentResult,
+      verifiedResources,
+    });
+    return {
+      ...fallback,
+      fallbackReason: err.message,
+    };
+  }
 }

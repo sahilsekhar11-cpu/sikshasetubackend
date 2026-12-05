@@ -47,30 +47,49 @@ export default function Learning() {
 
   const pollRef = useRef(null);
 
-  // Load existing active goal if not ?new=1
+  // Load existing active goal (or most recent goal) if not ?new=1
   useEffect(() => {
     const isNew = searchParams.get('new') === '1';
     if (isNew) {
       setTab('onboarding');
       return;
     }
-    if (!activeGoalId) return;
 
     let mounted = true;
     async function loadGoalData() {
       try {
+        let targetId = activeGoalId;
+        if (!targetId) {
+          const listRes = await apiService.listGoals();
+          targetId = listRes.goals?.[0]?.id || null;
+          if (targetId && mounted) {
+            selectActiveGoal(targetId);
+          }
+        }
+        if (!targetId) return;
+
         const [goalRes, logsRes, roadmapRes] = await Promise.all([
-          apiService.getGoal(activeGoalId),
-          apiService.getGoalLogs(activeGoalId),
-          apiService.getGoalRoadmap(activeGoalId),
+          apiService.getGoal(targetId),
+          apiService.getGoalLogs(targetId),
+          apiService.getGoalRoadmap(targetId),
         ]);
         if (!mounted) return;
         setGoal(goalRes.goal);
         setExecutionPlan(logsRes.executionPlan || []);
         setLogs(logsRes.logs || []);
         setRoadmap(roadmapRes.roadmap || null);
+
+        if (goalRes.latestAssessment) {
+          setAssessment(goalRes.latestAssessment);
+        }
+        if (goalRes.latestEvaluation) {
+          setQuizResult(goalRes.latestEvaluation);
+        }
+
         if (roadmapRes.roadmap) {
           setTab('roadmap');
+        } else if (goalRes.goal?.status === 'awaiting_answers' && goalRes.latestAssessment) {
+          setTab('quiz');
         } else if (logsRes.logs?.length) {
           setTab('activity');
         }

@@ -1,7 +1,7 @@
 import { GoogleGenAI } from '@google/genai';
 import { logger } from '../utils/logger.js';
 
-const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash';
+const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 const REQUEST_TIMEOUT_MS = 60000;
 
 let verifiedModelCache = null;
@@ -34,8 +34,8 @@ function withTimeout(promise, ms, label) {
 function isPermanentModelError(err) {
   const status = err?.status || err?.statusCode;
   const msg = (err?.message || '').toLowerCase();
-  if (status === 404 || status === 400 || status === 401 || status === 403) return true;
-  if (msg.includes('not found') || msg.includes('invalid api key') || msg.includes('permission')) {
+  if (status === 404 || status === 400 || status === 401 || status === 403 || status === 429) return true;
+  if (msg.includes('not found') || msg.includes('invalid api key') || msg.includes('permission') || msg.includes('rate limit') || msg.includes('quota')) {
     return true;
   }
   return false;

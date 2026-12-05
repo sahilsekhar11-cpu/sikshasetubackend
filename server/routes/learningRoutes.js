@@ -5,8 +5,10 @@ import {
   cancelWorkflow,
   createPracticeQuizForGoal,
   demoStore,
+  sanitizeQuestionsForClient,
   startLearningWorkflow,
 } from '../agents/orchestrator.js';
+import { evaluateDiagnosticQuiz } from '../agents/assessmentAgent.js';
 import { roadmapTaskToggleSchema, startLearningSchema } from '../utils/validation.js';
 
 const router = Router();
@@ -83,10 +85,59 @@ router.get('/:id', optionalAuth, async (req, res, next) => {
     if (!goal) {
       return res.status(404).json({ error: 'Learning goal not found' });
     }
+
+    let rawAssessment = null;
+    if (isDemo) {
+      const list = Array.from(demoStore.assessments.values())
+        .filter((a) => a.learning_goal_id === goal.id)
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      rawAssessment = list[0] || null;
+    } else {
+      const { data } = await req.supabase
+        .from('assessments')
+        .select('*')
+        .eq('learning_goal_id', goal.id)
+        .eq('student_id', req.studentId)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      rawAssessment = data || null;
+    }
+
+    let latestAssessment = null;
+    let latestEvaluation = null;
+    if (rawAssessment) {
+      const submitted = rawAssessment.score !== null && rawAssessment.score !== undefined;
+      latestAssessment = {
+        id: rawAssessment.id,
+        assessment_type: rawAssessment.assessment_type,
+        disclaimer: rawAssessment.feedback,
+        score: rawAssessment.score,
+        questions: submitted
+          ? rawAssessment.questions
+          : sanitizeQuestionsForClient(rawAssessment.questions),
+      };
+      if (submitted) {
+        latestEvaluation = {
+          assessmentId: rawAssessment.id,
+          learningGoalId: goal.id,
+          assessmentType: rawAssessment.assessment_type,
+          evaluation: evaluateDiagnosticQuiz({
+            questions: rawAssessment.questions,
+            answers: rawAssessment.answers || {},
+            subject: goal.subject,
+            topic: goal.topic,
+          }),
+        };
+      }
+    }
+
     res.json({
       goal,
       demoMode: isDemo,
       executionPlan: buildExecutionPlan(goal.status),
+      latestAssessment,
+      latestEvaluation,
     });
   } catch (err) {
     next(err);

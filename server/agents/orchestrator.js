@@ -232,13 +232,14 @@ export async function startLearningWorkflow({ supabase, studentId, input }) {
       entry: {
         agent_name: 'Assessment Agent',
         action: 'Generate 5-question diagnostic quiz',
-        tool_name: quizPayload.isFallback ? 'demo_quiz_fallback' : quizPayload.modelUsed || 'gemini',
+        tool_name: quizPayload.isFallback ? 'topic_quiz_fallback' : quizPayload.modelUsed || 'gemini',
         input_summary: `Topic: ${input.topic}, Language: ${input.preferred_language || 'English'}`,
         output_summary: quizPayload.isFallback
-          ? `Generated 5 demo/fallback questions (${quizPayload.fallbackReason})`
+          ? `Used topic fallback quiz (${quizPayload.fallbackReason})`
           : `Generated 5 AI diagnostic questions via Gemini (${quizPayload.modelUsed})`,
-        status: 'success',
+        status: quizPayload.isFallback && !demoMode ? 'skipped' : 'success',
         duration_ms: Date.now() - quizStart,
+        error_message: quizPayload.isFallback && !demoMode ? quizPayload.fallbackReason : null,
       },
     });
   } catch (err) {
@@ -676,10 +677,11 @@ async function runDownstreamAgents({
           : planPayload.modelUsed || 'gemini',
         input_summary: `Score: ${evaluation.score}%, ${goal.daily_study_minutes} mins/day, ${verifyRes.verified.length} verified resources`,
         output_summary: planPayload.isFallback
-          ? 'Created 3-day roadmap using fallback planner'
+          ? `Created 3-day roadmap using deterministic fallback (${planPayload.fallbackReason || 'Demo mode'})`
           : `Created 3-day AI personalized roadmap via Gemini (${planPayload.modelUsed})`,
-        status: 'success',
+        status: planPayload.isFallback && !demoMode ? 'skipped' : 'success',
         duration_ms: Date.now() - planStart,
+        error_message: planPayload.isFallback && !demoMode ? planPayload.fallbackReason || null : null,
       },
     });
 
